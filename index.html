@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JLPT N3 Exam Simulator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+      }
+      .gradient-bg {
+        background: linear-gradient(135deg, #e0f2fe, #f0f9ff);
+      }
+      .btn-primary {
+        transition: all 0.3s ease;
+      }
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+      .progress-bar {
+        background: linear-gradient(to right, #3b82f6, #60a5fa);
+      }
+      .modal {
+        animation: fadeIn 0.3s ease-in-out;
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    </style>
+  </head>
+  <body class="gradient-bg">
+    <div id="root"></div>
+    <script type="text/babel">
+      // Dữ liệu mặc định
+      const defaultExams = {
+        N3: {
+          part1: [
+            {
+              question:
+                "＿＿＿の言葉の読み方として最もよいものを、1・2・3・4から一つ選びなさい。",
+              subQuestions: [
+                {
+                  sentence: "こどもたちが <u>遊ぶ</u>声が聞こえます。",
+                  options: ["1. あそぶ", "2. ゆうぶ", "3. ゆぶ", "4. あそふ"],
+                  answer: "1",
+                },
+                {
+                  sentence: "店の人はみんな同じ<u>制服</u>を着ていた。",
+                  options: [
+                    "1. せいふく",
+                    "2. せいぶく",
+                    "3. じふく",
+                    "4. じぶく",
+                  ],
+                  answer: "1",
+                },
+                {
+                  sentence: "鈴木さんが <u>換えて</u>くれました。",
+                  options: [
+                    "1. かえて",
+                    "2. かんえて",
+                    "3. かえって",
+                    "4. かんて",
+                  ],
+                  answer: "1",
+                },
+                {
+                  sentence: "息子は来年 <u>卒業</u>します。",
+                  options: [
+                    "1. そつぎょう",
+                    "2. そつぎよう",
+                    "3. そっぎょう",
+                    "4. そつぎょ",
+                  ],
+                  answer: "1",
+                },
+                {
+                  sentence: "留学について先生に <u>相談</u>した。",
+                  options: [
+                    "1. そうだん",
+                    "2. そうたん",
+                    "3. じょうだん",
+                    "4. じょうたん",
+                  ],
+                  answer: "1",
+                },
+                {
+                  sentence: "<u>確か</u>にかばんにしまいました。",
+                  options: ["1. し", "2. たしか", "3. たしかに", "4. しに"],
+                  answer: "3",
+                },
+                {
+                  sentence: "<u>血圧</u>が前よりも高かったよ。",
+                  options: [
+                    "1. けつあつ",
+                    "2. けつあっ",
+                    "3. けっあつ",
+                    "4. けつあ",
+                  ],
+                  answer: "1",
+                },
+                {
+                  sentence: "<u>改札</u>の前で会いましょう。",
+                  options: [
+                    "1. かいさつ",
+                    "2. かいざつ",
+                    "3. がいさつ",
+                    "4. がいざつ",
+                  ],
+                  answer: "1",
+                },
+              ],
+            },
+            {
+              question:
+                "＿＿＿の言葉を漢字で書く時、最もよいものを、1・2・3・4から一つ選びなさい。",
+              subQuestions: [
+                {
+                  sentence:
+                    "高橋さんに <u>しゅうかんし</u>を買ってきてもらった。",
+                  options: ["1. 週刊誌", "2. 周刊誌", "3. 週刊紙", "4. 周刊紙"],
+                  answer: "1",
+                },
+                {
+                  sentence: "このドラマの <u>つづき</u>が楽しみだ。",
+                  options: ["1. 続き", "2. 継き", "3. 続 き", "4. 継ぎ"],
+                  answer: "1",
+                },
+                {
+                  sentence: "毎日 <u>ねっしん</u>に勉強している。",
+                  options: ["1. 熱心", "2. 熱信", "3. 熱心に", "4. 熱新に"],
+                  answer: "1",
+                },
+                {
+                  sentence:
+                    "中村さんは一週間前に <u>たいいん</u>したそうです。",
+                  options: ["1. 退院", "2. 太院", "3. 退員", "4. 太員"],
+                  answer: "1",
+                },
+                {
+                  sentence: "もうちょっと <u>あつい</u>のが欲しいです。",
+                  options: ["1. 厚い", "2. 熱い", "3. 暑い", "4. 厚いのが"],
+                  answer: "3",
+                },
+                {
+                  sentence: "あしたは <u>しゅっきん</u>します。",
+                  options: ["1. 出勤", "2. 出近", "3. 出席", "4. 出勤します"],
+                  answer: "1",
+                },
+              ],
+            },
+          ],
+          part2: [
+            {
+              question:
+                "（ ）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。",
+              subQuestions: [
+                {
+                  sentence:
+                    "森選手は、全国で 1 位になることを（ ）にしてがんばっている。",
+                  options: ["1. 目標", "2. 目的", "3. 予定", "4. 計画"],
+                  answer: "1",
+                },
+                {
+                  sentence:
+                    "玄関の電気はスイッチを押さなくても、暗くなると（ ）つく。",
+                  options: ["1. 自分で", "2. 自動的に", "3. 自然に", "4. 当然"],
+                  answer: "2",
+                },
+                {
+                  sentence: "掃除をするんで、この（ ）に水を入れてください。",
+                  options: ["1. バケツ", "2. 容器", "3. 瓶", "4. 箱"],
+                  answer: "1",
+                },
+                {
+                  sentence:
+                    "この国は雨が少ないので、いつも空気が（ ）している。",
+                  options: ["1. 乾燥", "2. 湿気", "3. 清潔", "4. 新鮮"],
+                  answer: "1",
+                },
+                {
+                  sentence:
+                    "この町は昔から貿易が盛んで、経済の中心地として（ ）した。",
+                  options: ["1. 発展", "2. 進化", "3. 成長", "4. 拡張"],
+                  answer: "1",
+                },
+                {
+                  sentence: "どちらのパソコンを買おうか、まだ（ ）います。",
+                  options: ["1. 迷って", "2. 考えて", "3. 決めて", "4. 悩んで"],
+                  answer: "1",
+                },
+                {
+                  sentence:
+                    "駅のホームで、小学校のときの同級生に（ ）会ってびっくりした。",
+                  options: ["1. 偶然", "2. 突然", "3. 急に", "4. たまたま"],
+                  answer: "1",
+                },
+                {
+                  sentence:
+                    "その映画は面白いと友達から聞いていたから、（ ）していたのに実際はあまり面白くなかった。",
+                  options: ["1. 期待", "2. 予想", "3. 準備", "4. 計画"],
+                  answer: "1",
+                },
+                {
+                  sentence:
+                    "寝坊して慌て家を出たので、（ ）携帯電話を忘れてきてしまった。",
+                  options: [
+                    "1. つい",
+                    "2. うっかり",
+                    "3. わざと",
+                    "4. たまたま",
+                  ],
+                  answer: "2",
+                },
+                {
+                  sentence:
+                    "会社に届いた郵便の中に、あて先が違う手紙が一通（ ）いた。",
+                  options: [
+                    "1. 混ざって",
+                    "2. 入って",
+                    "3. 紛れて",
+                    "4. 隠れて",
+                  ],
+                  answer: "1",
+                },
+                {
+                  sentence: "この皿の上に同じ皿をどんどん（ ）ください。",
+                  options: ["1. 積んで", "2. 置いて", "3. 並べて", "4. 重ねて"],
+                  answer: "1",
+                },
+              ],
+            },
+          ],
+          part3: [
+            {
+              question:
+                "次の会話を聞いて、質問に対する答えとして最もよいものを、1・2・3・4から一つ選びなさい。(Mô phỏng text)",
+              subQuestions: [
+                {
+                  sentence:
+                    "会話: A: 今日は何をしますか？ B: 公園に行きましょう。 質問: 彼らはどこに行きますか？",
+                  options: ["1. 学校", "2. 公園", "3. 家", "4. 店"],
+                  answer: "2",
+                },
+                {
+                  sentence:
+                    "会話: A: この本は面白いですか？ B: はい、とても面白いです。 質問: 本はどうですか？",
+                  options: ["1. つまらない", "2. 面白い", "3. 長い", "4. 短い"],
+                  answer: "2",
+                },
+              ],
+            },
+          ],
+        },
+      };
+
+      const partTimes = { part1: 50 * 60, part2: 50 * 60, part3: 40 * 60 };
+      const breakTime = 60; // 1 phút
+
+      function Timer({ duration, onTimeUp }) {
+        const [timeLeft, setTimeLeft] = React.useState(duration);
+        React.useEffect(() => {
+          if (timeLeft <= 0) return onTimeUp();
+          const timer = setInterval(
+            () => setTimeLeft((prev) => prev - 1),
+            1000
+          );
+          return () => clearInterval(timer);
+        }, [timeLeft, onTimeUp]);
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        return (
+          <div className="text-xl font-semibold text-gray-800 bg-white p-3 rounded-lg shadow">
+            Thời gian còn lại: {minutes}:{seconds < 10 ? "0" : ""}
+            {seconds}
+          </div>
+        );
+      }
+
+      function Question({ question, index, answers, setAnswers }) {
+        const handleChange = (subIndex, value) => {
+          setAnswers((prev) => ({ ...prev, [`${index}-${subIndex}`]: value }));
+        };
+        return (
+          <div className="mb-8 bg-white p-6 rounded-lg shadow-md">
+            <h3 className="text-xl font-semibold text-gray-800 mb-4">{question.question}</h3>
+            {question.subQuestions.map((sub, subIndex) => (
+              <div key={subIndex} className="mb-6 p-4 bg-gray-50 rounded-lg">
+                <p
+                  className="mb-3 text-gray-700"
+                  dangerouslySetInnerHTML={{ __html: sub.sentence }}
+                ></p>
+                {sub.options.map((option, optIndex) => (
+                  <label key={optIndex} className="block mb-2 text-gray-600">
+                    <input
+                      type="radio"
+                      name={`q-${index}-${subIndex}`}
+                      value={optIndex + 1}
+                      checked={
+                        answers[`${index}-${subIndex}`] === `${optIndex + 1}`
+                      }
+                      onChange={() => handleChange(subIndex, `${optIndex + 1}`)}
+                      className="mr-2 accent-blue-500"
+                    />
+                    {option}
+                  </label>
+                ))}
+              </div>
+            ))}
+          </div>
+        );
+      }
+
+      function PartResultModal({ isOpen, score, total, onClose }) {
+        if (!isOpen) return null;
+        const percentage = ((score / total) * 100).toFixed(2);
+        return (
+          <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50">
+            <div className="bg-white p-8 rounded-xl shadow-lg max-w-md w-full modal">
+              <h2 className="text-2xl font-bold text-gray-800 mb-4">Kết quả phần thi</h2>
+              <p className="text-lg text-gray-600">
+                Điểm: {score}/{total} ({percentage}%)
+              </p>
+              <button
+                onClick={onClose}
+                className="mt-6 bg-blue-600 text-white px-6 py-3 rounded-lg btn-primary"
+              >
+                Tiếp tục
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      function TotalResultModal({ isOpen, results, onClose }) {
+        if (!isOpen) return null;
+        const totalScore = results.part1 + results.part2 + results.part3;
+        const totalQuestions = 20 + 20 + 20; // Điều chỉnh theo số câu thực
+        const percentage = ((totalScore / totalQuestions) * 100).toFixed(2);
+        const passed = percentage >= 60;
+        return (
+          <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50">
+            <div className="bg-white p-8 rounded-xl shadow-lg max-w-md w-full modal">
+              <h2 className="text-2xl font-bold text-gray-800 mb-4">Kết quả tổng</h2>
+              <p className="text-lg text-gray-600">
+                Tổng điểm: {totalScore}/{totalQuestions} ({percentage}%)
+              </p>
+              <p className="text-gray-600">Phần 1: {results.part1}</p>
+              <p className="text-gray-600">Phần 2: {results.part2}</p>
+              <p className="text-gray-600">Phần 3: {results.part3}</p>
+              <p className={`text-lg font-semibold ${passed ? "text-green-600" : "text-red-600"}`}>
+                {passed ? "Đậu" : "Rớt"}
+              </p>
+              <button
+                onClick={onClose}
+                className="mt-6 bg-blue-600 text-white px-6 py-3 rounded-lg btn-primary"
+              >
+                Làm lại
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      function BreakTimerModal({ isOpen, onEnd }) {
+        if (!isOpen) return null;
+        return (
+          <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50">
+            <div className="bg-white p-8 rounded-xl shadow-lg modal">
+              <h2 className="text-xl font-bold text-gray-800 mb-4">Thời gian nghỉ 1 phút</h2>
+              <Timer duration={breakTime} onTimeUp={onEnd} />
+            </div>
+          </div>
+        );
+      }
+
+      function ExamForm({ part, onSubmit, exams }) {
+        const [currentQuestion, setCurrentQuestion] = React.useState(0);
+        const [answers, setAnswers] = React.useState({});
+        const questions = exams.N3[part];
+        const totalQ = questions.length;
+        const progress = ((currentQuestion + 1) / totalQ) * 100;
+
+        const handleSubmit = () => {
+          let score = 0;
+          questions.forEach((q, qIndex) => {
+            q.subQuestions.forEach((sub, subIndex) => {
+              if (answers[`${qIndex}-${subIndex}`] === sub.answer) score++;
+            });
+          });
+          onSubmit(
+            score,
+            questions.reduce((sum, q) => sum + q.subQuestions.length, 0)
+          );
+        };
+
+        return (
+          <div className="p-6 max-w-3xl mx-auto bg-white rounded-xl shadow-lg">
+            <Timer duration={partTimes[part]} onTimeUp={handleSubmit} />
+            <div className="w-full bg-gray-200 rounded-full h-3 mt-4 mb-6">
+              <div
+                className="progress-bar h-3 rounded-full"
+                style={{ width: `${progress}%` }}
+              ></div>
+            </div>
+            <Question
+              question={questions[currentQuestion]}
+              index={currentQuestion}
+              answers={answers}
+              setAnswers={setAnswers}
+            />
+            <div className="flex justify-between">
+              <button
+                disabled={currentQuestion === 0}
+                onClick={() => setCurrentQuestion((prev) => prev - 1)}
+                className="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg btn-primary disabled:opacity-50"
+              >
+                Quay lại
+              </button>
+              {currentQuestion < totalQ - 1 ? (
+                <button
+                  onClick={() => setCurrentQuestion((prev) => prev + 1)}
+                  className="bg-blue-600 text-white px-6 py-3 rounded-lg btn-primary"
+                >
+                  Tiếp theo
+                </button>
+              ) : (
+                <button
+                  onClick={handleSubmit}
+                  className="bg-green-600 text-white px-6 py-3 rounded-lg btn-primary"
+                >
+                  Nộp bài
+                </button>
+              )}
+            </div>
+          </div>
+        );
+      }
+
+      function App() {
+        const [currentPart, setCurrentPart] = React.useState(null);
+        const [completedParts, setCompletedParts] = React.useState([]);
+        const [results, setResults] = React.useState({
+          part1: 0,
+          part2: 0,
+          part3: 0,
+        });
+        const [showPartResult, setShowPartResult] = React.useState(false);
+        const [showTotalResult, setShowTotalResult] = React.useState(false);
+        const [showBreak, setShowBreak] = React.useState(false);
+        const [partScore, setPartScore] = React.useState(0);
+        const [partTotal, setPartTotal] = React.useState(0);
+        const [exams, setExams] = React.useState(defaultExams);
+        const [error, setError] = React.useState(null);
+
+        const handlePartSubmit = (score, total) => {
+          setResults((prev) => ({ ...prev, [currentPart]: score }));
+          setPartScore(score);
+          setPartTotal(total);
+          setShowPartResult(true);
+        };
+
+        const closePartResult = () => {
+          setShowPartResult(false);
+          setCompletedParts((prev) => [...prev, currentPart]);
+          setCurrentPart(null);
+          if (completedParts.length + 1 === 3) {
+            setShowTotalResult(true);
+          } else {
+            setShowBreak(true);
+          }
+        };
+
+        const endBreak = () => {
+          setShowBreak(false);
+          const nextPartIndex = completedParts.length + 1;
+          setCurrentPart(`part${nextPartIndex}`);
+        };
+
+        const reset = () => {
+          setCurrentPart(null);
+          setCompletedParts([]);
+          setResults({ part1: 0, part2: 0, part3: 0 });
+          setShowTotalResult(false);
+        };
+
+        const isPartUnlocked = (partNum) =>
+          completedParts.length >= partNum - 1;
+
+        const handleFileUpload = (event) => {
+          const file = event.target.files[0];
+          if (!file) return;
+
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            try {
+              const data = new Uint8Array(e.target.result);
+              const workbook = XLSX.read(data, { type: 'array' });
+              const sheetName = workbook.SheetNames[0];
+              const worksheet = workbook.Sheets[sheetName];
+              const jsonData = XLSX.utils.sheet_to_json(worksheet);
+
+              // Chuyển đổi dữ liệu từ Excel sang định dạng exams
+              const newExams = { N3: { part1: [], part2: [], part3: [] } };
+              const questionMap = { part1: {}, part2: {}, part3: {} };
+
+              jsonData.forEach((row) => {
+                const part = row.Part;
+                if (!['part1', 'part2', 'part3'].includes(part)) return;
+
+                const questionText = row.Question;
+                const subQuestion = {
+                  sentence: row.SubQuestion,
+                  options: [
+                    row.Option1,
+                    row.Option2,
+                    row.Option3,
+                    row.Option4,
+                  ],
+                  answer: row.Answer.toString(),
+                };
+
+                if (!questionMap[part][questionText]) {
+                  questionMap[part][questionText] = {
+                    question: questionText,
+                    subQuestions: [],
+                  };
+                  newExams.N3[part].push(questionMap[part][questionText]);
+                }
+                questionMap[part][questionText].subQuestions.push(subQuestion);
+              });
+
+              setExams(newExams);
+              setError(null);
+            } catch (err) {
+              setError("Lỗi khi đọc file Excel. Vui lòng kiểm tra định dạng.");
+            }
+          };
+          reader.readAsArrayBuffer(file);
+        };
+
+        return (
+          <div className="min-h-screen flex flex-col items-center p-6">
+            <h1 className="text-4xl font-bold text-blue-800 mb-8">
+              2018年12月日本語能力試験 N3
+            </h1>
+            {!currentPart ? (
+              <div className="w-full max-w-2xl space-y-4">
+                <div className="bg-white p-6 rounded-xl shadow-md">
+                  <h2 className="text-xl font-semibold text-gray-800 mb-4">Tải file Excel câu hỏi</h2>
+                  <input
+                    type="file"
+                    accept=".xlsx, .xls"
+                    onChange={handleFileUpload}
+                    className="mb-4"
+                  />
+                  {error && <p className="text-red-600">{error}</p>}
+                </div>
+                <div className="bg-white p-6 rounded-xl shadow-md flex justify-between items-center">
+                  <div>
+                    <h2 className="text-xl font-semibold text-gray-800">PHẦN 1</h2>
+                    <p className="text-gray-600">50 phút</p>
+                  </div>
+                  <div className="flex space-x-2 text-sm text-gray-600">
+                    <span>Kanji</span>
+                    <span>Từ vựng</span>
+                    <span>Ngữ pháp</span>
+                  </div>
+                  <button
+                    onClick={() => setCurrentPart("part1")}
+                    className={`px-6 py-3 rounded-lg btn-primary ${
+                      isPartUnlocked(1)
+                        ? "bg-blue-600 text-white"
+                        : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                    }`}
+                    disabled={!isPartUnlocked(1)}
+                  >
+                    Bắt đầu
+                  </button>
+                </div>
+                <div className="bg-white p-6 rounded-xl shadow-md flex justify-between items-center">
+                  <div>
+                    <h2 className="text-xl font-semibold text-gray-800">PHẦN 2</h2>
+                    <p className="text-gray-600">50 phút</p>
+                  </div>
+                  <span className="text-gray-600">Đọc hiểu</span>
+                  <button
+                    onClick={() => setCurrentPart("part2")}
+                    className={`px-6 py-3 rounded-lg btn-primary ${
+                      isPartUnlocked(2)
+                        ? "bg-blue-600 text-white"
+                        : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                    }`}
+                    disabled={!isPartUnlocked(2)}
+                  >
+                    Bắt đầu
+                  </button>
+                </div>
+                <div className="bg-white p-6 rounded-xl shadow-md flex justify-between items-center">
+                  <div>
+                    <h2 className="text-xl font-semibold text-gray-800">PHẦN 3</h2>
+                    <p className="text-gray-600">40 phút</p>
+                  </div>
+                  <span className="text-gray-600">Nghe hiểu</span>
+                  <button
+                    onClick={() => setCurrentPart("part3")}
+                    className={`px-6 py-3 rounded-lg btn-primary ${
+                      isPartUnlocked(3)
+                        ? "bg-blue-600 text-white"
+                        : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                    }`}
+                    disabled={!isPartUnlocked(3)}
+                  >
+                    Bắt đầu
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <ExamForm part={currentPart} onSubmit={handlePartSubmit} exams={exams} />
+            )}
+            <PartResultModal
+              isOpen={showPartResult}
+              score={partScore}
+              total={partTotal}
+              onClose={closePartResult}
+            />
+            <TotalResultModal
+              isOpen={showTotalResult}
+              results={results}
+              onClose={reset}
+            />
+            <BreakTimerModal isOpen={showBreak} onEnd={endBreak} />
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
